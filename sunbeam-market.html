@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Sunbeam Market</title>
+<style>
+  :root {
+    --sun: #FFB703;
+    --sun-light: #FFE699;
+    --sky: #E8F6FF;
+    --cream: #FFFDF7;
+    --wood-dark: #6E4726;
+    --wood-mid: #9C6B3C;
+    --emerald: #10B981;
+    --emerald-dark: #047857;
+    --ink: #2B2118;
+    --muted: #7C6A58;
+    --danger: #E63946;
+    --card-border: #EADBC8;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(180deg, #FFF7DF 0%, #FFEAC0 100%);
+    color: var(--ink);
+  }
+
+  /* Login Screen */
+  #auth-screen {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    background: radial-gradient(circle at 20% 15%, #FFFDF5 0%, #FFE8AE 55%, #F8D486 100%);
+  }
+  .auth-card {
+    width: 100%; max-width: 400px;
+    background: rgba(255,253,247,0.96);
+    border: 2px solid #F2D8A7;
+    border-radius: 24px;
+    padding: 28px 24px;
+    box-shadow: 0 20px 50px rgba(110, 71, 38, 0.18);
+    text-align: center;
+  }
+  .auth-logo {
+    font-size: 2rem; font-weight: 900; letter-spacing: -0.5px;
+    color: #5C3A1E; margin-bottom: 4px;
+  }
+  .auth-sub {
+    font-size: 0.92rem; color: var(--muted); margin-bottom: 20px;
+  }
+  .auth-tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    background: #F7ECDA; padding: 5px; border-radius: 14px; margin-bottom: 18px;
+  }
+  .auth-tab {
+    border: none; background: transparent; padding: 10px;
+    border-radius: 10px; font-weight: 700; color: #7C6A58; cursor: pointer;
+    font-size: 0.92rem;
+  }
+  .auth-tab.active {
+    background: #FFFFFF; color: #5C3A1E;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .field-label {
+    display: block; text-align: left; font-size: 0.82rem; font-weight: 700;
+    color: #5C3A1E; margin: 12px 0 6px;
+  }
+  .text-input, .select-input, .textarea-input {
+    width: 100%; padding: 12px 14px; border-radius: 12px;
+    border: 2px solid #EBDAC2; background: #FFF; font-size: 0.96rem;
+    color: var(--ink); outline: none; transition: border-color 0.15s;
+  }
+  .text-input:focus, .select-input:focus, .textarea-input:focus {
+    border-color: var(--sun);
+  }
+  .tip-bubble {
+    margin-top: 8px; padding: 9px 12px; border-radius: 12px;
+    background: #FFF4D6; border: 1px solid #F5D98E;
+    font-size: 0.8rem; color: #70531A; text-align: left;
+  }
+  .avatar-row {
+    display: flex; gap: 8px; justify-content: center; margin-top: 8px; flex-wrap: wrap;
+  }
+  .color-dot {
+    width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+    border: 3px solid transparent; transition: transform 0.12s;
+  }
+  .color-dot.selected { border-color: #2B2118; transform: scale(1.12); }
+  .btn-primary {
+    width: 100%; margin-top: 18px; padding: 13px 18px;
+    border: none; border-radius: 14px;
+    background: linear-gradient(135deg, #FFB703, #FB8500);
+    color: #FFF; font-weight: 800; font-size: 1rem; cursor: pointer;
+    box-shadow: 0 6px 16px rgba(251, 133, 0, 0.3);
+  }
+  .btn-primary:active { transform: translateY(1px); }
+  .btn-emerald {
+    background: linear-gradient(135deg, #10B981, #059669);
+    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28);
+  }
+  .btn-secondary {
+    border: 2px solid #EBDAC2; background: #FFF; color: #5C3A1E;
+    padding: 10px 14px; border-radius: 12px; font-weight: 700; cursor: pointer;
+  }
+  .auth-msg {
+    margin-top: 12px; font-size: 0.85rem; font-weight: 600; min-height: 20px;
+    color: var(--danger);
+  }
+
+  /* App Shell */
+  #app-screen {
+    display: none; width: 100%; height: 100%; position: relative;
+  }
+  .top-bar {
+    position: fixed; top: 0; left: 0; right: 0; height: 58px; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 12px;
+    background: rgba(255, 251, 240, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 2px solid #EED9B8;
+  }
+  .balance-pill {
+    display: flex; align-items: center; gap: 6px;
+    background: #E8FBF3; border: 2px solid #A7F3D0;
+    padding: 6px 12px; border-radius: 999px;
+    font-weight: 900; color: var(--emerald-dark); font-size: 0.96rem;
+  }
+  .user-pill {
+    font-weight: 800; color: #5C3A1E; font-size: 0.92rem;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 12px;
+    border: 2px solid #EED9B8; background: #FFF;
+    font-size: 1.25rem; font-weight: 900; color: #5C3A1E;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+
+  /* Canvas */
+  #game-canvas {
+    position: fixed; top: 58px; bottom: 72px; left: 0; right: 0;
+    width: 100%; height: calc(100% - 130px);
+    display: block; touch-action: none; background: #B8834E;
+  }
+
+  /* Quick overhead chat input */
+  #room-chat-bar {
+    position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%);
+    width: min(92vw, 440px); z-index: 25;
+    display: none; gap: 8px; padding: 8px;
+    background: rgba(255,253,247,0.96); border: 2px solid #F2C97D;
+    border-radius: 16px; box-shadow: 0 10px 28px rgba(0,0,0,0.16);
+  }
+  #room-chat-bar.open { display: flex; }
+
+  /* Floating prompt */
+  #walk-hint {
+    position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%);
+    z-index: 20; pointer-events: none;
+    background: rgba(43, 33, 24, 0.8); color: #FFFDF7;
+    padding: 6px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 72px; z-index: 30;
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px; padding: 8px 12px 12px;
+    background: rgba(255, 251, 240, 0.96);
+    border-top: 2px solid #EED9B8;
+  }
+  .nav-btn {
+    border: 2px solid transparent; border-radius: 16px;
+    background: #F6EAD7; color: #5C3A1E;
+    font-weight: 800; font-size: 0.82rem;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    cursor: pointer;
+  }
+  .nav-btn span.ico { font-size: 1.15rem; }
+  .nav-btn.active {
+    background: linear-gradient(135deg, #FFB703, #FB8500);
+    color: #FFF; box-shadow: 0 4px 12px rgba(251, 133, 0, 0.25);
+  }
+
+  /* Fullscreen Drawers */
+  .drawer {
+    position: fixed; inset: 0; z-index: 60;
+    background: var(--cream);
+    display: none; flex-direction: column;
+  }
+  .drawer.open { display: flex; }
+  .drawer-header {
+    height: 60px; padding: 0 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 2px solid #EED9B8;
+    background: #FFF6E2;
+  }
+  .drawer-title { font-size: 1.12rem; font-weight: 900; color: #5C3A1E; }
+  .close-x {
+    width: 38px; height: 38px; border-radius: 12px;
+    border: 2px solid #EBDAC2; background: #FFF;
+    font-size: 1.15rem; font-weight: 900; color: #5C3A1E; cursor: pointer;
+  }
+  .drawer-body {
+    flex: 1; overflow-y: auto; padding: 16px;
+    max-width: 720px; width: 100%; margin: 0 auto;
+  }
+
+  .card {
+    background: #FFF; border: 2px solid var(--card-border);
+    border-radius: 18px; padding: 14px; margin-bottom: 12px;
+    box-shadow: 0 4px 12px rgba(110,71,38,0.06);
+  }
+  .card-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .tag {
+    display: inline-block; padding: 3px 8px; border-radius: 999px;
+    font-size: 0.72rem; font-weight: 800; background: #FFF3D1; color: #8A5A00;
+  }
+  .tag.emerald { background: #D1FAE5; color: #065F46; }
+  .tag.flash { background: #FEE2E2; color: #991B1B; }
+
+  .menu-grid {
+    display: grid; grid-template-columns: 1fr; gap: 10px;
+  }
+  .menu-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px; border-radius: 14px; border: 2px solid #EED9B8;
+    background: #FFF; font-weight: 800; color: #5C3A1E; cursor: pointer;
+  }
+  .chat-log {
+    display: flex; flex-direction: column; gap: 8px;
+    max-height: 55vh; overflow-y: auto; padding: 6px 0;
+  }
+  .chat-bubble {
+    padding: 10px 12px; border-radius: 14px; max-width: 85%;
+    font-size: 0.9rem; background: #F5E9D6; align-self: flex-start;
+  }
+  .chat-bubble.me {
+    background: #D1FAE5; align-self: flex-end;
+  }
+  .chat-meta {
+    font-size: 0.72rem; font-weight: 800; color: #7C6A58; margin-bottom: 3px;
+  }
+  .toast {
+    position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+    z-index: 120; background: #2B2118; color: #FFF;
+    padding: 9px 16px; border-radius: 999px; font-size: 0.85rem; font-weight: 700;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<!-- PRIVATE AUTH SCREEN -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">Sunbeam Market</div>
+    <div class="auth-sub">Family digital marketplace &amp; quest room</div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-signin" onclick="switchAuthTab('signin')">Sign In</button>
+      <button class="auth-tab" id="tab-create" onclick="switchAuthTab('create')">Create Account</button>
+    </div>
+
+    <div id="form-signin">
+      <label class="field-label" for="signin-name">Your Username</label>
+      <input class="text-input" id="signin-name" placeholder="Type your exact username..." autocomplete="off" />
+      <button class="btn-primary" onclick="handleSignIn()">Enter Marketplace</button>
+    </div>
+
+    <div id="form-create" style="display:none;">
+      <label class="field-label" for="create-name">Choose Username</label>
+      <input class="text-input" id="create-name" placeholder="e.g. Alex" autocomplete="off" />
+      <div class="tip-bubble">💡 Tip: Use your <strong>first name</strong> so you always remember your username!</div>
+
+      <label class="field-label" for="create-role">Role</label>
+      <select class="select-input" id="create-role">
+        <option value="kid">Kid</option>
+        <option value="parent">Parent (receives 5% tax &amp; approves chores)</option>
+      </select>
+
+      <label class="field-label">Character Color</label>
+      <div class="avatar-row" id="color-picker"></div>
+
+      <button class="btn-primary btn-emerald" onclick="handleCreateAccount()">Create Account &amp; Start (💎 100)</button>
+    </div>
+
+    <div class="auth-msg" id="auth-msg"></div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app-screen">
+  <div class="top-bar">
+    <div class="balance-pill">💎 <span id="top-balance">0</span></div>
+    <div class="user-pill"><span id="top-name"></span></div>
+    <button class="icon-btn" onclick="openDrawer('drawer-menu')" title="Menu &amp; Chat">⋮</button>
+  </div>
+
+  <canvas id="game-canvas"></canvas>
+  <div id="walk-hint">Tap floor or use WASD/Arrows • Press Enter to chat</div>
+
+  <div id="room-chat-bar">
+    <input class="text-input" id="room-chat-input" placeholder="Say something in the room..." maxlength="80" />
+    <button class="btn-secondary" onclick="sendRoomChat()">Send</button>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn" onclick="openDrawer('drawer-sell')">
+      <span class="ico">🛍️</span><span>Buying Wing</span>
+    </button>
+    <button class="nav-btn active" onclick="closeAllDrawers()">
+      <span class="ico">🏡</span><span>Shop Room</span>
+    </button>
+    <button class="nav-btn" onclick="openDrawer('drawer-earn')">
+      <span class="ico">⚔️</span><span>Quest Wing</span>
+    </button>
+  </div>
+</div>
+
+<!-- DRAWER: BUYING / SELLING SHOP (LEFT WING) -->
+<div id="drawer-sell" class="drawer">
+  <div class="drawer-header">
+    <button class="close-x" onclick="closeDrawer('drawer-sell')">✕</button>
+    <div class="drawer-title">🛍️ Buying Booths (West Wing)</div>
+    <div style="width:38px;"></div>
+  </div>
+  <div class="drawer-body">
+    <div class="card">
+      <h3 style="margin:0 0 10px;">Add Item to Your Buying Booth</h3>
+      <label class="field-label">Item / Perk Name</label>
+      <input class="text-input" id="item-title" placeholder="e.g. Skip One Dish Duty" />
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div>
+          <label class="field-label">Price (💎)</label>
+          <input class="text-input" id="item-price" type="number" min="1" value="20" />
+        </div>
+        <div>
+          <label class="field-label">Stock</label>
+          <input class="text-input" id="item-stock" type="number" min="1" value="2" />
+        </div>
+      </div>
+      <label class="field-label">Trade / Barter Note (optional)</label>
+      <input class="text-input" id="item-trade" placeholder="e.g. Or trade for 1 room clean" />
+      <button class="btn-primary btn-emerald" onclick="addMarketItem()">Put on Booth</button>
+    </div>
+    <h3 style="margin:14px 0 8px;">Active Items for Sale</h3>
+    <div id="items-list"></div>
+  </div>
+</div>
+
+<!-- DRAWER: QUESTS / EARN SHOP (RIGHT WING) -->
+<div id="drawer-earn" class="drawer">
+  <div class="drawer-header">
+    <div style="width:38px;"></div>
+    <div class="drawer-title">⚔️ Quest Booths (East Wing)</div>
+    <button class="close-x" onclick="closeDrawer('drawer-earn')">✕</button>
+  </div>
+  <div class="drawer-body">
+    <div class="card">
+      <h3 style="margin:0 0 10px;">Post a New Quest / Chore</h3>
+      <label class="field-label">Quest Title</label>
+      <input class="text-input" id="quest-title" placeholder="e.g. Vacuum the living room" />
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div>
+          <label class="field-label">Reward (💎)</label>
+          <input class="text-input" id="quest-reward" type="number" min="1" value="15" />
+        </div>
+        <div>
+          <label class="field-label">Flash Timer (mins, 0 = none)</label>
+          <input class="text-input" id="quest-timer" type="number" min="0" value="0" />
+        </div>
+      </div>
+      <button class="btn-primary" onclick="addQuest()">Post Quest</button>
+    </div>
+    <h3 style="margin:14px 0 8px;">Open &amp; Pending Quests</h3>
+    <div id="quests-list"></div>
+  </div>
+</div>
+
+<!-- DRAWER: MENU (⋮) -->
+<div id="drawer-menu" class="drawer">
+  <div class="drawer-header">
+    <div style="width:38px;"></div>
+    <div class="drawer-title">Menu</div>
+    <button class="close-x" onclick="closeDrawer('drawer-menu')">✕</button>
+  </div>
+  <div class="drawer-body">
+    <div class="menu-grid">
+      <div class="menu-item" onclick="openDrawer('drawer-chat')">💬 Messenger Chat <span>›</span></div>
+      <div class="menu-item" onclick="openDrawer('drawer-recap')">📅 Weekly Market Recap <span>›</span></div>
+      <div class="menu-item" onclick="openDrawer('drawer-booth')">🎨 Customize My Character <span>›</span></div>
+      <div class="menu-item" onclick="logout()">🚪 Sign Out <span>›</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- DRAWER: MESSENGER CHAT -->
+<div id="drawer-chat" class="drawer">
+  <div class="drawer-header">
+    <button class="close-x" onclick="closeDrawer('drawer-chat')">✕</button>
+    <div class="drawer-title">💬 Family Messenger</div>
+    <div style="width:38px;"></div>
+  </div>
+  <div class="drawer-body" style="display:flex; flex-direction:column;">
+    <div class="chat-log" id="messenger-log"></div>
+    <div style="display:flex; gap:8px; margin-top:auto; padding-top:10px;">
+      <input class="text-input" id="messenger-input" placeholder="Send a message or offer..." />
+      <button class="btn-primary" style="width:auto; margin:0; padding:0 18px;" onclick="sendMessengerChat()">Send</button>
+    </div>
+  </div>
+</div>
+
+<!-- DRAWER: WEEKLY RECAP -->
+<div id="drawer-recap" class="drawer">
+  <div class="drawer-header">
+    <button class="close-x" onclick="closeDrawer('drawer-recap')">✕</button>
+    <div class="drawer-title">📅 Weekly Market Recap</div>
+    <div style="width:38px;"></div>
+  </div>
+  <div class="drawer-body" id="recap-body"></div>
+</div>
+
+<!-- DRAWER: CHARACTER CUSTOMIZE -->
+<div id="drawer-booth" class="drawer">
+  <div class="drawer-header">
+    <button class="close-x" onclick="closeDrawer('drawer-booth')">✕</button>
+    <div class="drawer-title">🎨 Customize Character</div>
+    <div style="width:38px;"></div>
+  </div>
+  <div class="drawer-body">
+    <div class="card">
+      <label class="field-label">Outfit Color</label>
+      <div class="avatar-row" id="edit-color-picker"></div>
+      <label class="field-label">Hat / Badge</label>
+      <select class="select-input" id="edit-hat" onchange="updateCharacterStyle()">
+        <option value="none">No Hat</option>
+        <option value="crown">👑 Crown</option>
+        <option value="star">⭐ Star Badge</option>
+        <option value="cap">🧢 Sun Cap</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- BOOTH INSPECT MODAL -->
+<div id="drawer-inspect" class="drawer">
+  <div class="drawer-header">
+    <button class="close-x" onclick="closeDrawer('drawer-inspect')">✕</button>
+    <div class="drawer-title" id="inspect-title">Booth</div>
+    <div style="width:38px;"></div>
+  </div>
+  <div class="drawer-body" id="inspect-body"></div>
+</div>
+
+<script>
+const STORAGE_KEY = 'sunbeam_market_v3';
+const MAX_ACCOUNTS = 5;
+const STARTING_EMERALDS = 100;
+const TAX_RATE = 0.05;
+const COLORS = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#F7B801', '#9B5DE5', '#2EC4B6', '#F15BB5', '#FB8500'];
+
+const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('sunbeam_market_sync') : null;
+
+let state = loadState();
+let currentUser = null;
+let selectedColor = COLORS[0];
+let keys = {};
+let moveTarget = null;
+let bubbles = {}; // username -> { text, until }
+let remotePos = {}; // username -> { x, y, color, hat, facing }
+
+function defaultState() {
+  return {
+    accounts: {},
+    items: [],
+    quests: [],
+    messages: [],
+    stats: { sales: 0, questsDone: 0, taxCollected: 0 }
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? Object.assign(defaultState(), JSON.parse(raw)) : defaultState();
+  } catch (e) {
+    return defaultState();
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  if (bc) bc.postMessage({ type: 'state', state });
+}
+
+if (bc) {
+  bc.onmessage = (ev) => {
+    const msg = ev.data || {};
+    if (msg.type === 'state' && msg.state) {
+      state = msg.state;
+      refreshUI();
+    } else if (msg.type === 'pos' && msg.name && (!currentUser || msg.name !== currentUser)) {
+      remotePos[msg.name] = msg;
+    } else if (msg.type === 'bubble' && msg.name) {
+      bubbles[msg.name] = { text: msg.text, until: Date.now() + 4500 };
+    }
+  };
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+/* AUTH */
+function buildColorPicker(containerId, onSelect) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = '';
+  COLORS.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'color-dot' + (c === selectedColor ? ' selected' : '');
+    d.style.background = c;
+    d.onclick = () => {
+      selectedColor = c;
+      el.querySelectorAll('.color-dot').forEach(x => x.classList.remove('selected'));
+      d.classList.add('selected');
+      if (onSelect) onSelect(c);
+    };
+    el.appendChild(d);
+  });
+}
+buildColorPicker('color-picker');
+
+function switchAuthTab(tab) {
+  document.getElementById('tab-signin').classList.toggle('active', tab === 'signin');
+  document.getElementById('tab-create').classList.toggle('active', tab === 'create');
+  document.getElementById('form-signin').style.display = tab === 'signin' ? 'block' : 'none';
+  document.getElementById('form-create').style.display = tab === 'create' ? 'block' : 'none';
+  document.getElementById('auth-msg').textContent = '';
+}
+
+function findAccountKey(name) {
+  const target = name.trim().toLowerCase();
+  return Object.keys(state.accounts).find(k => k.toLowerCase() === target) || null;
+}
+
+function handleSignIn() {
+  const name = document.getElementById('signin-name').value.trim();
+  const msg = document.getElementById('auth-msg');
+  if (!name) { msg.textContent = 'Please type your username.'; return; }
+  const key = findAccountKey(name);
+  if (!key) {
+    msg.textContent = 'Account not found. Check your spelling or create a new account.';
+    return;
+  }
+  currentUser = key;
+  enterApp();
+}
+
+function handleCreateAccount() {
+  const name = document.getElementById('create-name').value.trim();
+  const role = document.getElementById('create-role').value;
+  const msg = document.getElementById('auth-msg');
+  if (!name) { msg.textContent = 'Please choose a username.'; return; }
+  if (Object.keys(state.accounts).length >= MAX_ACCOUNTS) {
+    msg.textContent = 'This marketplace already has the maximum number of accounts.';
+    return;
+  }
+  if (findAccountKey(name)) {
+    msg.textContent = 'That username is already taken. Try signing in instead.';
+    return;
+  }
+  state.accounts[name] = {
+    name, role, color: selectedColor, hat: 'none',
+    balance: STARTING_EMERALDS,
+    x: 450, y: 310, facing: 1, streak: 0
+  };
+  saveState();
+  currentUser = name;
+  enterApp();
+}
+
+function enterApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app-screen').style.display = 'block';
+  const acc = state.accounts[currentUser];
+  selectedColor = acc.color;
+  buildColorPicker('edit-color-picker', (c) => {
+    state.accounts[currentUser].color = c;
+    saveState();
+  });
+  document.getElementById('edit-hat').value = acc.hat || 'none';
+  refreshUI();
+  resizeCanvas();
+  requestAnimationFrame(gameLoop);
+}
+
+function logout() {
+  currentUser = null;
+  closeAllDrawers();
+  document.getElementById('app-screen').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('signin-name').value = '';
+  document.getElementById('auth-msg').textContent = '';
+}
+
+function updateCharacterStyle() {
+  if (!currentUser) return;
+  state.accounts[currentUser].hat = document.getElementById('edit-hat').value;
+  saveState();
+  toast('Character updated!');
+}
+
+/* DRAWERS */
+function openDrawer(id) {
+  closeAllDrawers();
+  document.getElementById(id).classList.add('open');
+  refreshUI();
+}
+function closeDrawer(id) {
+  document.getElementById(id).classList.remove('open');
+}
+function closeAllDrawers() {
+  document.querySelectorAll('.drawer').forEach(d => d.classList.remove('open'));
+}
+
+/* ECONOMY */
+function payTax(amount) {
+  const tax = Math.max(0, Math.round(amount * TAX_RATE));
+  if (tax === 0) return 0;
+  const parents = Object.values(state.accounts).filter(a => a.role === 'parent');
+  if (parents.length === 0) return 0;
+  const share = Math.floor(tax / parents.length);
+  parents.forEach(p => { p.balance += share; });
+  state.stats.taxCollected += tax;
+  return tax;
+}
+
+function addMarketItem() {
+  const title = document.getElementById('item-title').value.trim();
+  const price = parseInt(document.getElementById('item-price').value, 10);
+  const stock = parseInt(document.getElementById('item-stock').value, 10);
+  const trade = document.getElementById('item-trade').value.trim();
+  if (!title || !price || price < 1 || !stock || stock < 1) {
+    toast('Enter a valid item name, price, and stock.');
+    return;
+  }
+  state.items.unshift({
+    id: 'i_' + Date.now(),
+    owner: currentUser, title, price, stock, originalStock: stock, trade
+  });
+  document.getElementById('item-title').value = '';
+  document.getElementById('item-trade').value = '';
+  saveState();
+  refreshUI();
+  toast('Item added to Buying Wing!');
+}
+
+function buyItem(id) {
+  const item = state.items.find(x => x.id === id);
+  const buyer = state.accounts[currentUser];
+  if (!item || item.stock <= 0) return;
+  if (item.owner === currentUser) { toast('That is your own item.'); return; }
+  if (buyer.balance < item.price) { toast('Not enough Emeralds!'); return; }
+  const seller = state.accounts[item.owner];
+  buyer.balance -= item.price;
+  const tax = payTax(item.price);
+  if (seller) seller.balance += (item.price - tax);
+  item.stock -= 1;
+  state.stats.sales += 1;
+  state.messages.push({
+    from: 'Market', text: `${currentUser} bought "${item.title}" from ${item.owner} for 💎${item.price}.`, ts: Date.now()
+  });
+  saveState();
+  refreshUI();
+  toast(`Bought "${item.title}"!`);
+}
+
+function restockItem(id) {
+  const item = state.items.find(x => x.id === id);
+  if (!item || item.owner !== currentUser) return;
+  item.stock = item.originalStock;
+  saveState();
+  refreshUI();
+  toast(`Restocked "${item.title}"!`);
+}
+
+function addQuest() {
+  const title = document.getElementById('quest-title').value.trim();
+  const reward = parseInt(document.getElementById('quest-reward').value, 10);
+  const mins = parseInt(document.getElementById('quest-timer').value, 10) || 0;
+  if (!title || !reward || reward < 1) {
+    toast('Enter a valid quest title and reward.');
+    return;
+  }
+  state.quests.unshift({
+    id: 'q_' + Date.now(),
+    owner: currentUser, title, reward,
+    status: 'open', claimedBy: null,
+    expiresAt: mins > 0 ? Date.now() + mins * 60000 : null
+  });
+  document.getElementById('quest-title').value = '';
+  saveState();
+  refreshUI();
+  toast('Quest posted in East Wing!');
+}
+
+function claimQuest(id) {
+  const q = state.quests.find(x => x.id === id);
+  if (!q || q.status !== 'open') return;
+  q.status = 'pending';
+  q.claimedBy = currentUser;
+  saveState();
+  refreshUI();
+  toast('Marked done! Waiting for approval.');
+}
+
+function approveQuest(id) {
+  const q = state.quests.find(x => x.id === id);
+  if (!q || q.status !== 'pending') return;
+  const poster = state.accounts[q.owner];
+  const worker = state.accounts[q.claimedBy];
+  if (poster && poster.balance < q.reward && poster.role !== 'parent') {
+    toast('Not enough Emeralds to pay reward.');
+    return;
+  }
+  if (poster && poster.role !== 'parent') poster.balance -= q.reward;
+  const tax = payTax(q.reward);
+  if (worker) {
+    worker.balance += (q.reward - tax);
+    worker.streak = (worker.streak || 0) + 1;
+  }
+  q.status = 'done';
+  state.stats.questsDone += 1;
+  state.messages.push({
+    from: 'Market', text: `${q.claimedBy} completed "${q.title}" (+💎${q.reward - tax})!`, ts: Date.now()
+  });
+  saveState();
+  refreshUI();
+  toast('Quest approved & paid!');
+}
+
+/* CHAT */
+function sendRoomChat() {
+  const inp = document.getElementById('room-chat-input');
+  const text = inp.value.trim();
+  if (!text || !currentUser) return;
+  inp.value = '';
+  document.getElementById('room-chat-bar').classList.remove('open');
+  bubbles[currentUser] = { text, until: Date.now() + 4500 };
+  state.messages.push({ from: currentUser, text, ts: Date.now() });
+  if (bc) bc.postMessage({ type: 'bubble', name: currentUser, text });
+  saveState();
+}
+
+function sendMessengerChat() {
+  const inp = document.getElementById('messenger-input');
+  const text = inp.value.trim();
+  if (!text || !currentUser) return;
+  inp.value = '';
+  state.messages.push({ from: currentUser, text, ts: Date.now() });
+  bubbles[currentUser] = { text, until: Date.now() + 4500 };
+  if (bc) bc.postMessage({ type: 'bubble', name: currentUser, text });
+  saveState();
+  refreshUI();
+}
+
+function refreshUI() {
+  if (!currentUser || !state.accounts[currentUser]) return;
+  const acc = state.accounts[currentUser];
+  document.getElementById('top-balance').textContent = acc.balance;
+  const badge = acc.streak >= 3 ? ' ⭐' : '';
+  document.getElementById('top-name').textContent = acc.name + badge;
+
+  // Items
+  const itemsEl = document.getElementById('items-list');
+  itemsEl.innerHTML = state.items.length === 0 ? '<div class="card">No items listed yet.</div>' : '';
+  state.items.forEach(item => {
+    const isMine = item.owner === currentUser;
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.innerHTML = `
+      <div class="card-row">
+        <div>
+          <strong>${item.title}</strong>
+          <div style="font-size:0.8rem;color:#7C6A58;">by ${item.owner} • Stock: ${item.stock}</div>
+          ${item.trade ? `<div style="font-size:0.78rem;color:#059669;margin-top:3px;">⇄ ${item.trade}</div>` : ''}
+        </div>
+        <div style="text-align:right;">
+          <div class="tag emerald">💎 ${item.price}</div><br/>
+          ${isMine
+            ? (item.stock < item.originalStock ? `<button class="btn-secondary" style="margin-top:6px;padding:6px 10px;" onclick="restockItem('${item.id}')">Restock</button>` : '')
+            : (item.stock > 0 ? `<button class="btn-primary btn-emerald" style="margin-top:6px;padding:6px 12px;font-size:0.85rem;" onclick="buyItem('${item.id}')">Buy</button>` : '<span class="tag">Sold Out</span>')
+          }
+        </div>
+      </div>`;
+    itemsEl.appendChild(div);
+  });
+
+  // Quests
+  const qEl = document.getElementById('quests-list');
+  qEl.innerHTML = state.quests.length === 0 ? '<div class="card">No quests posted yet.</div>' : '';
+  state.quests.forEach(q => {
+    const left = q.expiresAt ? Math.max(0, Math.ceil((q.expiresAt - Date.now()) / 60000)) : null;
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.innerHTML = `
+      <div class="card-row">
+        <div>
+          <strong>${q.title}</strong> ${left !== null ? `<span class="tag flash">⏱ ${left}m</span>` : ''}
+          <div style="font-size:0.8rem;color:#7C6A58;">Posted by ${q.owner} • Status: ${q.status}</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="tag emerald">+💎 ${q.reward}</div><br/>
+          ${q.status === 'open' ? `<button class="btn-primary" style="margin-top:6px;padding:6px 12px;font-size:0.82rem;" onclick="claimQuest('${q.id}')">I Did It!</button>` : ''}
+          ${q.status === 'pending' && q.owner === currentUser ? `<button class="btn-primary btn-emerald" style="margin-top:6px;padding:6px 12px;font-size:0.82rem;" onclick="approveQuest('${q.id}')">Approve</button>` : ''}
+        </div>
+      </div>`;
+    qEl.appendChild(div);
+  });
+
+  // Messenger
+  const log = document.getElementById('messenger-log');
+  log.innerHTML = '';
+  state.messages.slice(-50).forEach(m => {
+    const b = document.createElement('div');
+    b.className = 'chat-bubble' + (m.from === currentUser ? ' me' : '');
+    b.innerHTML = `<div class="chat-meta">${m.from}</div>${m.text}`;
+    log.appendChild(b);
+  });
+  log.scrollTop = log.scrollHeight;
+
+  // Weekly Recap
+  const recap = document.getElementById('recap-body');
+  const myOut = state.items.filter(i => i.owner === currentUser && i.stock < i.originalStock);
+  recap.innerHTML = `
+    <div class="card">
+      <h3 style="margin:0 0 8px;">📊 This Week's Stats</h3>
+      <div>🛍️ Total Sales: <strong>${state.stats.sales}</strong></div>
+      <div>⚔️ Quests Completed: <strong>${state.stats.questsDone}</strong></div>
+      <div>🏦 Parent Tax Collected: <strong>💎 ${state.stats.taxCollected}</strong></div>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 8px;">Opt-In Restocks</h3>
+      ${myOut.length === 0 ? 'All of your items are currently stocked!' : myOut.map(i => `
+        <div class="card-row" style="margin-bottom:8px;">
+          <span>${i.title} (${i.stock}/${i.originalStock})</span>
+          <button class="btn-secondary" onclick="restockItem('${i.id}')">Restock</button>
+        </div>`).join('')}
+    </div>`;
+}
+
+/* CANVAS WORLD */
+const canvas = document.getElementById('game-canvas');
+const ctx = canvas.getContext('2d');
+const WORLD_W = 900;
+const WORLD_H = 560;
+
+const BOOTHS = [
+  { id: 'buy1', x: 70, y: 120, w: 120, h: 78, side: 'buy', label: 'Buying Booths', color: '#10B981' },
+  { id: 'buy2', x: 70, y: 260, w: 120, h: 78, side: 'buy', label: 'Perks & Passes', color: '#059669' },
+  { id: 'quest1', x: 710, y: 120, w: 120, h: 78, side: 'quest', label: 'Quest Board', color: '#F59E0B' },
+  { id: 'quest2', x: 710, y: 260, w: 120, h: 78, side: 'quest', label: 'Flash Quests', color: '#EF4444' }
+];
+
+function resizeCanvas() {
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = Math.max(1, Math.floor(rect.width));
+  canvas.height = Math.max(1, Math.floor(rect.height));
+}
+window.addEventListener('resize', resizeCanvas);
+
+window.addEventListener('keydown', (e) => {
+  if (!currentUser) return;
+  if (document.activeElement.tagName === 'INPUT') {
+    if (e.key === 'Enter' && document.activeElement.id === 'room-chat-input') sendRoomChat();
+    if (e.key === 'Enter' && document.activeElement.id === 'messenger-input') sendMessengerChat();
+    return;
+  }
+  keys[e.key.toLowerCase()] = true;
+  if (e.key === 'Enter') {
+    const bar = document.getElementById('room-chat-bar');
+    bar.classList.add('open');
+    document.getElementById('room-chat-input').focus();
+  }
+});
+window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+
+canvas.addEventListener('pointerdown', (e) => {
+  if (!currentUser) return;
+  const rect = canvas.getBoundingClientRect();
+  const sx = (e.clientX - rect.left) * (WORLD_W / canvas.width);
+  const sy = (e.clientY - rect.top) * (WORLD_H / canvas.height);
+
+  for (const b of BOOTHS) {
+    if (sx >= b.x && sx <= b.x + b.w && sy >= b.y && sy <= b.y + b.h) {
+      openDrawer(b.side === 'buy' ? 'drawer-sell' : 'drawer-earn');
+      return;
+    }
+  }
+  moveTarget = { x: Math.max(40, Math.min(WORLD_W - 40, sx)), y: Math.max(85, Math.min(WORLD_H - 40, sy)) };
+});
+
+function drawCharacter(x, y, name, color, hat, facing, walking) {
+  const bob = walking ? Math.sin(Date.now() * 0.015) * 3 : 0;
+  // shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  ctx.beginPath(); ctx.ellipse(x, y + 22, 14, 6, 0, 0, Math.PI * 2); ctx.fill();
+  // body
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.roundRect(x - 12, y - 8 + bob, 24, 24, 8); ctx.fill();
+  // head
+  ctx.fillStyle = '#FFE0BD';
+  ctx.beginPath(); ctx.arc(x, y - 16 + bob, 12, 0, Math.PI * 2); ctx.fill();
+  // eyes
+  ctx.fillStyle = '#2B2118';
+  const ex = facing * 3;
+  ctx.beginPath(); ctx.arc(x - 3 + ex, y - 17 + bob, 2, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + 4 + ex, y - 17 + bob, 2, 0, Math.PI * 2); ctx.fill();
+  // hat
+  if (hat === 'crown') {
+    ctx.font = '14px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('👑', x, y - 28 + bob);
+  } else if (hat === 'star') {
+    ctx.font = '14px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('⭐', x, y - 28 + bob);
+  } else if (hat === 'cap') {
+    ctx.font = '14px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('🧢', x, y - 28 + bob);
+  }
+  // name tag
+  ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(255,253,247,0.9)';
+  const tw = ctx.measureText(name).width + 12;
+  ctx.beginPath(); ctx.roundRect(x - tw / 2, y + 26, tw, 18, 9); ctx.fill();
+  ctx.fillStyle = '#3E2723';
+  ctx.fillText(name, x, y + 39);
+
+  // speech bubble
+  const bub = bubbles[name];
+  if (bub && bub.until > Date.now()) {
+    ctx.font = 'bold 12px sans-serif';
+    const bw = Math.min(200, ctx.measureText(bub.text).width + 16);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.strokeStyle = '#FFB703';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(x - bw / 2, y - 62 + bob, bw, 24, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#2B2118';
+    ctx.fillText(bub.text.slice(0, 28), x, y - 46 + bob);
+  }
+}
+
+let lastSync = 0;
+function gameLoop() {
+  if (!currentUser || !state.accounts[currentUser]) return;
+  const me = state.accounts[currentUser];
+  let vx = 0, vy = 0;
+  if (keys['arrowleft'] || keys['a']) vx -= 1;
+  if (keys['arrowright'] || keys['d']) vx += 1;
+  if (keys['arrowup'] || keys['w']) vy -= 1;
+  if (keys['arrowdown'] || keys['s']) vy += 1;
+
+  const speed = 3.2;
+  let walking = false;
+  if (vx !== 0 || vy !== 0) {
+    moveTarget = null;
+    const len = Math.hypot(vx, vy);
+    me.x += (vx / len) * speed;
+    me.y += (vy / len) * speed;
+    me.facing = vx < 0 ? -1 : vx > 0 ? 1 : me.facing;
+    walking = true;
+  } else if (moveTarget) {
+    const dx = moveTarget.x - me.x;
+    const dy = moveTarget.y - me.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist > 4) {
+      me.x += (dx / dist) * speed;
+      me.y += (dy / dist) * speed;
+      me.facing = dx < 0 ? -1 : 1;
+      walking = true;
+    } else {
+      moveTarget = null;
+    }
+  }
+  me.x = Math.max(40, Math.min(WORLD_W - 40, me.x));
+  me.y = Math.max(85, Math.min(WORLD_H - 40, me.y));
+
+  if (bc && Date.now() - lastSync > 120) {
+    lastSync = Date.now();
+    bc.postMessage({ type: 'pos', name: currentUser, x: me.x, y: me.y, color: me.color, hat: me.hat, facing: me.facing });
+  }
+
+  // Draw
+  ctx.save();
+  ctx.scale(canvas.width / WORLD_W, canvas.height / WORLD_H);
+
+  // Warm wood plank floor
+  for (let y = 0; y < WORLD_H; y += 36) {
+    ctx.fillStyle = (Math.floor(y / 36) % 2 === 0) ? '#D4A373' : '#C89563';
+    ctx.fillRect(0, y, WORLD_W, 36);
+    ctx.strokeStyle = 'rgba(110,71,38,0.22)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(0, y, WORLD_W, 36);
+  }
+
+  // Top sunny wall + open doors
+  ctx.fillStyle = '#FFF3D6';
+  ctx.fillRect(0, 0, WORLD_W, 68);
+  ctx.fillStyle = '#8D5B32';
+  ctx.fillRect(WORLD_W / 2 - 48, 8, 96, 60);
+  ctx.fillStyle = '#E8F6FF';
+  ctx.fillRect(WORLD_W / 2 - 40, 14, 80, 54);
+
+  // Center Town Square Rug
+  ctx.fillStyle = '#FFE5B4';
+  ctx.strokeStyle = '#F4A261';
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.roundRect(270, 160, 360, 220, 24); ctx.fill(); ctx.stroke();
+
+  // Wing Labels
+  ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillStyle = '#065F46'; ctx.fillText('← BUYING WING', 130, 96);
+  ctx.fillStyle = '#9A3412'; ctx.fillText('QUEST WING →', 770, 96);
+
+  // Booths
+  BOOTHS.forEach(b => {
+    ctx.fillStyle = '#6E4726';
+    ctx.beginPath(); ctx.roundRect(b.x, b.y + 18, b.w, b.h - 18, 10); ctx.fill();
+    ctx.fillStyle = b.color;
+    ctx.beginPath(); ctx.roundRect(b.x - 6, b.y, b.w + 12, 28, 8); ctx.fill();
+    ctx.fillStyle = '#FFF';
+    ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(b.label, b.x + b.w / 2, b.y + 18);
+  });
+
+  // Remote avatars
+  Object.values(remotePos).forEach(r => {
+    drawCharacter(r.x, r.y, r.name, r.color, r.hat, r.facing, false);
+  });
+
+  // Player avatar
+  drawCharacter(me.x, me.y, me.name, me.color, me.hat, me.facing, walking);
+
+  ctx.restore();
+  requestAnimationFrame(gameLoop);
+}
+</script>
+</body>
+</html>
